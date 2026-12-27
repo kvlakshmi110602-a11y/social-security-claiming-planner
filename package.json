@@ -1,0 +1,8 @@
+{
+  "name": "social-security-claiming-planner",
+  "version": "1.0.0",
+  "description": "Social Security Claiming Planner — React/TypeScript UI + Node.js REST API comparing claiming ages 62-70: early-claiming reductions, delayed credits, COLA-grown lifetime totals, NPV, break-even ages, and life-expectancy sensitivity. Sample data only, not an SSA estimate or financial advice.",
+  "scripts": { "start": "node server/server.js", "test": "node --test tests/social.test.js" },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "devDependencies": { "@types/react": "^18.3.3", "typescript": "^5.5.0" }
+}
