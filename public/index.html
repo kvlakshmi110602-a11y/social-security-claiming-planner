@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Social Security Claiming Planner</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:920px;padding:0 1rem;line-height:1.55;color:#1a1515}
+ .sub{color:#5b4f4f} form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.9rem 1.2rem;margin:1.4rem 0}
+ label{display:grid;gap:.3rem;font-weight:600;font-size:.92rem} input{padding:.55rem .7rem;border:1px solid #b9a9a3;border-radius:8px;font:inherit}
+ :focus-visible{outline:3px solid #b3121a;outline-offset:2px}
+ .card{border:1px solid #e3d9d4;border-radius:14px;padding:1.1rem 1.3rem;margin:1rem 0}
+ table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid #e3d9d4}
+ td:not(:first-child),th:not(:first-child){text-align:right} .warn{background:#fbe4e1;border-radius:8px;padding:.6rem .9rem}
+ tr.chosen{background:#fdf3e3;font-weight:700}
+</style></head><body><main>
+<h1>Social Security Claiming Planner</h1>
+<p class="sub">Compare claiming at every age from 62 to 70 — early-claiming reductions, delayed credits, break-even ages, and lifetime totals. Sample data only — an illustrative model, not an official estimate or financial advice.</p>
+<form id="plan" aria-label="Claiming inputs"></form>
+<p id="error" role="alert" hidden></p>
+<section id="results" aria-live="polite" aria-label="Claiming results"></section>
+</main><script>
+const FIELDS=[["piaMonthlyCents","Monthly benefit at full retirement age ($)",100],["fraAge","Full retirement age",1],["claimAge","Claiming age (highlighted)",1],["lifeExpectancyAge","Life expectancy age",1],["colaPct","COLA (%/yr)",1],["discountRatePct","Discount rate for NPV (%/yr)",1]];
+const money=c=>(c/100).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+let plan=null;
+async function analyze(){const err=document.getElementById("error");try{
+ const r=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(plan)});
+ const d=await r.json(); if(!r.ok) throw new Error(Object.values(d.fields||{}).join("; ")||d.error);
+ err.hidden=true; render(d);}catch(e){err.textContent=e.message;err.hidden=false;}}
+function render({analysis:a,sensitivity}){
+ document.getElementById("results").innerHTML=`
+ <div class="card"><h2>Claiming at ${a.chosen.claimAge}: ${money(a.chosen.monthlyCents)}/month (${a.chosen.factorPct}% of full amount)</h2>
+ <ul><li>Waiting from 62 to 70 pays <strong>${money(a.gain62To70.monthlyExtraCents)} more per month</strong> (${a.gain62To70.monthlyPctHigher}% higher).</li>
+ <li>Break-even ages: 62 vs ${a.plan.fraAge} at <strong>${a.breakEvens.claim62vs67??"never"}</strong>, 62 vs 70 at <strong>${a.breakEvens.claim62vs70??"never"}</strong>, ${a.plan.fraAge} vs 70 at <strong>${a.breakEvens.claimFraVs70??"never"}</strong>.</li>
+ <li>Living to ${a.plan.lifeExpectancyAge}: lifetime dollars favour claiming at <strong>${a.bestByCumulativeAge}</strong>; NPV favours <strong>${a.bestByNpvAge}</strong>.</li></ul>
+ ${a.warnings.map(w=>`<p class="warn">${w}</p>`).join("")}</div>
+ <div class="card"><h2>Every claiming age</h2><table><caption>Monthly benefit, lifetime total to age ${a.plan.lifeExpectancyAge}, and NPV by claiming age</caption>
+ <thead><tr><th scope="col">Claim age</th><th scope="col">% of full</th><th scope="col">Monthly</th><th scope="col">Lifetime total</th><th scope="col">NPV</th></tr></thead>
+ <tbody>${a.ages.map(r=>`<tr class="${r.claimAge===a.plan.claimAge?"chosen":""}"><th scope="row">${r.claimAge}</th><td>${r.factorPct}%</td><td>${money(r.monthlyCents)}</td><td>${money(r.cumulativeCents)}</td><td>${money(r.npvCents)}</td></tr>`).join("")}</tbody></table></div>
+ <div class="card"><h2>Best claiming age by life expectancy</h2><table><caption>How the best claiming age shifts with life expectancy</caption>
+ <thead><tr><th scope="col">Live to</th><th scope="col">Best (lifetime $)</th><th scope="col">Best (NPV)</th></tr></thead>
+ <tbody>${sensitivity.map(s=>`<tr><th scope="row">${s.lifeExpectancyAge}</th><td>${s.bestByCumulativeAge}</td><td>${s.bestByNpvAge}</td></tr>`).join("")}</tbody></table>
+ <p>${a.disclaimer}</p></div>`;}
+fetch("/api/defaults").then(r=>r.json()).then(({defaultPlan})=>{plan=defaultPlan;const form=document.getElementById("plan");
+ for(const [field,label,scale] of FIELDS){const wrap=document.createElement("label");wrap.textContent=label;
+  const input=document.createElement("input");input.type="number";input.step=scale===100?"10":"0.5";input.value=plan[field]/scale;
+  input.addEventListener("input",()=>{plan[field]=scale===100?Math.round(Number(input.value)*100):Number(input.value);analyze();});
+  wrap.appendChild(input);form.appendChild(wrap);} analyze();});
+</script></body></html>
