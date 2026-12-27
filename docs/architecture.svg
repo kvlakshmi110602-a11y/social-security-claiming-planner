@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" role="img" aria-labelledby="t d">
+<title id="t">Social Security Claiming Planner architecture</title>
+<desc id="d">React TypeScript UI posts to a Node.js REST API; lib/social.js applies early reductions and delayed credits, COLA and NPV, and returns break-even ages and sensitivity.</desc>
+<rect width="920" height="300" fill="#f6f4ef"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16130e">
+<rect x="20" y="40" width="180" height="90" rx="12" fill="#fff" stroke="#16130e"/><text x="110" y="78" text-anchor="middle" font-weight="700">Planner UI</text><text x="110" y="104" text-anchor="middle">React + TypeScript</text>
+<rect x="250" y="40" width="190" height="90" rx="12" fill="#fff" stroke="#16130e"/><text x="345" y="78" text-anchor="middle" font-weight="700">POST /api/analyze</text><text x="345" y="104" text-anchor="middle">Node.js REST API</text>
+<rect x="490" y="40" width="190" height="90" rx="12" fill="#c8102e"/><text x="585" y="78" text-anchor="middle" font-weight="700" fill="#fff">lib/social.js</text><text x="585" y="104" text-anchor="middle" fill="#fff">factors · COLA · NPV</text>
+<rect x="720" y="40" width="180" height="90" rx="12" fill="#fff" stroke="#16130e"/><text x="810" y="78" text-anchor="middle" font-weight="700">Break-evens</text><text x="810" y="104" text-anchor="middle">62v67 · 62v70 · FRAv70</text>
+<rect x="250" y="180" width="190" height="80" rx="12" fill="#fff" stroke="#16130e"/><text x="345" y="214" text-anchor="middle" font-weight="700">Validation</text><text x="345" y="238" text-anchor="middle">400 + field errors</text>
+<rect x="490" y="180" width="190" height="80" rx="12" fill="#fff" stroke="#16130e"/><text x="585" y="214" text-anchor="middle" font-weight="700">Sensitivity</text><text x="585" y="238" text-anchor="middle">live to 75–95</text>
+<rect x="720" y="180" width="180" height="80" rx="12" fill="#fff" stroke="#16130e"/><text x="810" y="214" text-anchor="middle" font-weight="700">Saved scenarios</text><text x="810" y="238" text-anchor="middle">in-memory via REST</text>
+<g stroke="#16130e" stroke-width="2" fill="none"><path d="M200 85h45"/><path d="M440 85h45"/><path d="M680 85h35"/><path d="M585 130v45"/><path d="M680 220h35"/></g>
+<text x="460" y="290" text-anchor="middle">Sample data only — not an SSA estimate or financial advice</text>
+</g></svg>
